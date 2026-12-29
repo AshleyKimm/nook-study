@@ -6,7 +6,13 @@
 
 body,
 h1,
+h2,
+h3,
 p,
+ul,
+ol,
+dl,
+dd,
 fieldset {
   margin: 0;
   padding: 0;
@@ -47,7 +53,6 @@ input {
   --hill-front: #0d1633;
   position: relative;
   display: flex;
-  flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
   overflow: hidden;
@@ -76,18 +81,6 @@ input {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-
-.sky-layer {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 2s, visibility 0s 2s;
-}
-
-.sky-layer[data-on='true'] {
-  opacity: var(--opacity);
-  visibility: visible;
-  transition: opacity 2s;
 }
 
 .sky-day {
@@ -140,28 +133,33 @@ input {
   }
 }
 
-.light {
+.body {
   position: absolute;
   top: 0;
   left: 0;
   width: clamp(56px, 11vh, 104px);
   aspect-ratio: 1;
   border-radius: 50%;
-  transition: transform 1.2s ease-out, background-color 2s, box-shadow 2s;
 }
 
 .sun {
-  background-color: #ffe08a;
+  background: #ffe08a;
   box-shadow: 0 0 60px 18px #fff3c8;
+  transition: background-color 1s, box-shadow 1s;
 }
 
-.low-sun {
-  background-color: #ffc27a;
+.sun[data-low='true'] {
+  background: #ffc27a;
   box-shadow: 0 0 90px 24px #f0806680;
 }
 
+/* The craters are soft enough to read as a moon without drawing attention. */
 .moon {
-  background-color: #f4ecd2;
+  background:
+    radial-gradient(circle at 34% 36%, #ddd3b4 0 11%, transparent 12%),
+    radial-gradient(circle at 63% 58%, #ddd3b4 0 15%, transparent 16%),
+    radial-gradient(circle at 40% 74%, #ddd3b4 0 7%, transparent 8%),
+    #f4ecd2;
   box-shadow: 0 0 60px 6px #c8d4ff59;
 }
 
@@ -185,6 +183,15 @@ input {
 
 /* ---------- Layout ---------- */
 
+.stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
 header,
 main,
 footer {
@@ -206,6 +213,10 @@ h1 {
   line-height: 1;
 }
 
+header h1 {
+  margin-right: auto;
+}
+
 main {
   flex: 1;
   display: flex;
@@ -222,7 +233,7 @@ main {
 
 .clock {
   /* Sized by character count so 180:00 fits as well as 25:00. */
-  font-size: min(calc(150vw / var(--chars)), calc(75rem / var(--chars)), 26vh);
+  font-size: min(calc(150cqw / var(--chars)), calc(75rem / var(--chars)), 26vh);
   font-weight: 300;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -330,6 +341,27 @@ button:hover {
   display: none;
 }
 
+button.small {
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+}
+
+.solid,
+.solid:hover {
+  background: #fff;
+  color: #1d2b5c;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.face {
+  margin-top: 0.75rem;
+  margin-bottom: -3rem; /* sits in the space the timer choices leave free */
+}
+
 /* The footer sits on the front hill, which is dark under every sky. */
 footer {
   min-height: 5.5rem;
@@ -350,7 +382,367 @@ input[type='range'] {
   cursor: pointer;
 }
 
-@media (max-width: 40rem) {
+/* ---------- Sidebar ---------- */
+
+aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 20rem;
+  height: 100vh;
+  height: 100dvh;
+  padding: 1rem;
+  background: rgb(13 22 51 / 0.76);
+  color: #fff;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+aside button:hover,
+dialog button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+aside .solid:hover,
+dialog .solid:hover {
+  background: #e8ecfb;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.soft {
+  color: #c3cbe6;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.spread {
+  justify-content: space-between;
+}
+
+.demo {
+  padding: 0.3rem 0.8rem;
+  border-radius: 1rem;
+  background: rgb(255 224 138 / 0.18);
+  color: #ffe9b0;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.people {
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.5rem 0.25rem;
+}
+
+.person p {
+  overflow-wrap: anywhere;
+}
+
+.person[data-status='off'] .avatar {
+  filter: grayscale(0.7);
+  opacity: 0.7;
+}
+
+.person-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.avatar-status {
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.1rem;
+  font-size: 0.75rem;
+}
+
+.listening {
+  color: #c3cbe6;
+}
+
+.listening a {
+  color: #fff;
+}
+
+.remove {
+  align-self: start;
+  min-height: 1.75rem;
+  width: 1.75rem;
+  padding: 0;
+  color: #c3cbe6;
+  opacity: 0;
+}
+
+.person:hover .remove,
+.remove:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .remove {
+    opacity: 1;
+  }
+}
+
+.request {
+  border-radius: 1rem;
+  padding: 0.6rem;
+  margin-bottom: 0.5rem;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.request-buttons {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+
+.empty {
+  padding: 0.5rem 0.25rem;
+}
+
+.note {
+  color: #ffe9b0;
+}
+
+.note:empty {
+  display: none;
+}
+
+.code {
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+
+.field {
+  flex: 1;
+  display: block;
+  min-width: 0;
+}
+
+.field input {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.field input::placeholder {
+  color: #c3cbe6;
+}
+
+.place {
+  align-self: center;
+  width: 1.25rem;
+  text-align: center;
+}
+
+.person[data-me='true'] {
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.minutes-studied {
+  align-self: center;
+  white-space: nowrap;
+  padding-right: 0.25rem;
+}
+
+.scroll h2 {
+  margin: 0.75rem 0.25rem 0.25rem;
+}
+
+.bests {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  padding: 0 0.25rem;
+}
+
+.bests dd {
+  text-align: right;
+}
+
+.me {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+}
+
+.me-button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem;
+  text-align: left;
+}
+
+.me-button > :last-child {
+  margin-left: auto;
+  padding-right: 0.5rem;
+}
+
+.sign-in,
+.sign-in form,
+.dialog-body,
+.dialog-body form,
+.dialog-body section {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  justify-items: start;
+}
+
+.sign-in > .solid,
+.sign-in form,
+.sign-in .field,
+.dialog-body > *,
+.dialog-body .field {
+  width: 100%;
+}
+
+.badge {
+  display: inline-block;
+  min-width: 1.4rem;
+  border-radius: 0.7rem;
+  background: #ffe08a;
+  color: #1d2b5c;
+}
+
+/* ---------- Profile ---------- */
+
+dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  background: #1d2b5c;
+  color: #fff;
+  font: inherit;
+  box-shadow: 0 24px 80px rgb(5 10 30 / 0.5);
+}
+
+dialog::backdrop {
+  background: rgb(5 10 30 / 0.45);
+}
+
+.dialog-body {
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.dialog-body section {
+  gap: 0.5rem;
+}
+
+.avatars legend {
+  padding: 0;
+}
+
+.avatars label {
+  position: relative;
+  display: inline-block;
+}
+
+.avatars input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.avatars span {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.avatars input:checked + span {
+  background: rgb(255 255 255 / 0.25);
+}
+
+.avatars input:focus-visible + span {
+  outline: 2px solid currentColor;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: #ffe08a;
+}
+
+.danger,
+dialog .danger:hover {
+  background: #ffb4a8;
+  color: #4a1010;
+}
+
+/* ---------- Smaller screens ---------- */
+
+/* Too narrow to share: the sidebar covers the timer until it's hidden. */
+@media (max-width: 60rem) {
+  aside {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 1;
+    width: min(22rem, 100vw);
+    background: rgb(13 22 51 / 0.95);
+  }
+}
+
+@container (max-width: 40rem) {
+  header {
+    gap: 0.25rem;
+  }
+
   .message {
     min-height: 3rem;
   }
@@ -369,6 +761,19 @@ input[type='range'] {
   .choice span {
     padding-inline: 0.65rem;
   }
+
+  header .choice span {
+    padding-inline: 0.45rem;
+  }
+
+  .friends-button {
+    white-space: nowrap;
+    padding: 0 0.4rem;
+  }
+
+  .wide-only {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -377,8 +782,7 @@ input[type='range'] {
     animation-play-state: paused;
   }
 
-  *,
-  .sky-layer[data-on='true'] {
-    transition: none;
+  * {
+    transition: none !important;
   }
 }
