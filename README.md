@@ -4,6 +4,14 @@ A cozy study timer you share with friends. Pick a sky, start a session, and see 
 
 > 🚧 Early days: the plan is below, and the [issues](../../issues) track each step.
 
+![Nook at night: a focus timer under the moon and stars, with a sidebar showing which friends are studying](docs/night.png)
+
+| Day | Sunset, with the weekly ranking | On a phone |
+| --- | --- | --- |
+| ![Nook by day, with the sun and clouds behind the timer](docs/day.png) | ![Nook at sunset, with friends ranked by minutes studied this week](docs/sunset.png) | <img src="docs/phone.png" alt="Nook on a phone at night" width="200"> |
+
+_Screenshots from demo mode, with made-up friends._
+
 ## The idea
 
 Studying alone is hard. Studying in a loud group chat is worse. Nook sits in between: a calm timer under a drifting sky, with a quiet sidebar showing which friends are studying too, like a café where everyone has headphones on.
