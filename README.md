@@ -11,7 +11,8 @@ Studying alone is hard. Studying in a loud group chat is worse. Nook sits in bet
 ## Version 1
 
 **Study timer**
-- Focus and break cycles (25/5, 50/10 or custom).
+- Focus and break cycles (25/5, 50/10 or custom), or a stopwatch.
+- Hide the countdown and show the current time instead.
 - A big, calm timer in the middle of the screen.
 - A short summary when a session ends.
 
@@ -56,11 +57,28 @@ npm install
 npm run dev
 ```
 
-Then open the address it prints. `npm test` checks the timer logic, and `npm run build` makes the production site in `dist/`.
+Then open the address it prints. Without any setup, Nook runs in **demo mode**: everything works, the friends are made up, and your settings and minutes stay in your browser.
 
-Settings and today's minutes stay in your browser (localStorage). Only focus sessions that run to the end count toward today.
+- `npm test` checks the timer, statistics, sky and friend logic.
+- `npm run build` makes the production site in `dist/`.
 
-On Auto, the sky follows your clock. Sunrise and sunset are estimated from the date and your time zone, without asking for your location, so they can be up to about an hour off.
+Focus sessions count when they run to the end, and stopwatch sessions when you press Finish. On Auto, the sky follows your clock. Sunrise and sunset are estimated from the date and your time zone, without asking for your location, so they can be up to about an hour off.
+
+### Turn on accounts and friends
+
+Follow the steps in [`src/firebase-config.js`](src/firebase-config.js): create a Firebase project, turn on Google and Email/Password sign-in, publish [`firestore.rules`](firestore.rules), and paste in your web app's config. When you publish the site, add its address under Authentication > Settings > Authorized domains.
+
+To try accounts without a Firebase project, use the emulators (they need Java 25 or newer):
+
+```sh
+npm run emulators       # in one terminal
+npm run dev:emulator    # in another
+npm run test:firebase   # tests accounts, friends and the security rules
+```
+
+### Turn on Spotify
+
+Follow the steps in [`src/spotify-config.js`](src/spotify-config.js). Until Spotify approves an app, only its owner (who needs Premium) and up to five people they add can connect. Everyone else can type what they're listening to.
 
 ## Sounds and font
 
