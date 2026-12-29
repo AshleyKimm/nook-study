@@ -2,9 +2,10 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { playChime } from './audio.js'
 import { Choice } from './components/Choice.jsx'
 import { Settings } from './components/Settings.jsx'
-import { Sky, skyForHour } from './components/Sky.jsx'
+import { Sky } from './components/Sky.jsx'
 import { SoundControls } from './components/SoundControls.jsx'
 import { Timer } from './components/Timer.jsx'
+import { PICKED_SKIES, skyNow } from './skyClock.js'
 import { formatClock, formatMinutes } from './format.js'
 import { addToToday, lengthsFor, loadSettings, loadToday, saveSettings } from './storage.js'
 import { initTimer, timerReducer } from './timer.js'
@@ -15,7 +16,7 @@ export default function App() {
   const [settings, setSettings] = useState(loadSettings)
   const [timer, dispatch] = useReducer(timerReducer, settings, (s) => initTimer(lengthsFor(s)))
   const [today, setToday] = useState(loadToday)
-  const [hour, setHour] = useState(() => new Date().getHours())
+  const [now, setNow] = useState(() => new Date())
   const { phase, status, finished } = timer
 
   function update(change) {
@@ -49,7 +50,7 @@ export default function App() {
   // Follow the clock: the automatic sky, and a fresh count after midnight.
   useEffect(() => {
     const id = setInterval(() => {
-      setHour(new Date().getHours())
+      setNow(new Date())
       setToday(loadToday())
     }, 30_000)
     return () => clearInterval(id)
@@ -72,11 +73,11 @@ export default function App() {
     document.title = title
   }, [title])
 
-  const sky = settings.sky === 'auto' ? skyForHour(hour) : settings.sky
+  const sky = PICKED_SKIES[settings.sky] ?? skyNow(now)
 
   return (
-    <div className="app" data-sky={sky}>
-      <Sky sky={sky} progress={1 - timer.remainingMs / timer.durationMs} />
+    <div className="app" data-sky={sky.sky}>
+      <Sky {...sky} />
 
       <header>
         <h1>Nook</h1>

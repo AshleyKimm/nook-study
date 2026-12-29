@@ -85,7 +85,7 @@ input {
 }
 
 .sky-layer[data-on='true'] {
-  opacity: 1;
+  opacity: var(--opacity);
   visibility: visible;
   transition: opacity 2s;
 }
@@ -150,17 +150,17 @@ input {
   transition: transform 1.2s ease-out, background-color 2s, box-shadow 2s;
 }
 
-.light-day {
+.sun {
   background-color: #ffe08a;
   box-shadow: 0 0 60px 18px #fff3c8;
 }
 
-.light-sunset {
+.low-sun {
   background-color: #ffc27a;
   box-shadow: 0 0 90px 24px #f0806680;
 }
 
-.light-night {
+.moon {
   background-color: #f4ecd2;
   box-shadow: 0 0 60px 6px #c8d4ff59;
 }

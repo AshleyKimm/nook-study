@@ -60,6 +60,8 @@ Then open the address it prints. `npm test` checks the timer logic, and `npm run
 
 Settings and today's minutes stay in your browser (localStorage). Only focus sessions that run to the end count toward today.
 
+On Auto, the sky follows your clock. Sunrise and sunset are estimated from the date and your time zone, without asking for your location, so they can be up to about an hour off.
+
 ## Sounds and font
 
 - **Chime, rain and café:** generated in the browser by [`src/audio.js`](src/audio.js) with the Web Audio API. They are original to this project, with no recordings or third-party samples, so there is no outside licence to follow.
