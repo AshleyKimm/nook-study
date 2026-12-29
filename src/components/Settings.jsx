@@ -2,13 +2,13 @@ import { LIMITS } from '../storage.js'
 import { Choice } from './Choice.jsx'
 import { MinutesInput } from './MinutesInput.jsx'
 
-const LENGTHS = [['short', '25 / 5'], ['long', '50 / 10'], ['custom', 'Custom']]
+const LENGTHS = [['short', '25 / 5'], ['long', '50 / 10'], ['custom', 'Custom'], ['stopwatch', 'Stopwatch']]
 
 export function Settings({ length, custom, onChange }) {
   return (
     <>
       <Choice
-        label="Focus and break length"
+        label="Timer"
         name="length"
         options={LENGTHS}
         value={length}
