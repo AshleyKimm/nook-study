@@ -49,4 +49,18 @@ Studying alone is hard. Studying in a loud group chat is worse. Nook sits in bet
 
 ## Run it
 
-_Coming with step 1._
+Needs [Node.js](https://nodejs.org) 22 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open the address it prints. `npm test` checks the timer logic, and `npm run build` makes the production site in `dist/`.
+
+Settings and today's minutes stay in your browser (localStorage). Only focus sessions that run to the end count toward today.
+
+## Sounds and font
+
+- **Chime, rain and café:** generated in the browser by [`src/audio.js`](src/audio.js) with the Web Audio API. They are original to this project, with no recordings or third-party samples, so there is no outside licence to follow.
+- **Font:** [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), SIL Open Font License 1.1, installed from [Fontsource](https://fontsource.org).
