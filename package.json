@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:emulator": "vite --mode emulator",
+    "emulators": "npx firebase-tools emulators:start --project demo-nook",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "node scripts/test.js",
+    "test:firebase": "node scripts/test.js --config vitest.firebase.config.js"
   },
   "dependencies": {
     "@fontsource/m-plus-rounded-1c": "^6.0.0",
+    "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
