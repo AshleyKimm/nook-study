@@ -1,0 +1,384 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+p,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+body {
+  background: #1d2b5c;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible,
+.choice input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- Palette per sky ---------- */
+
+.app {
+  --ink: #fff; /* text on the sky */
+  --on-ink: #1d2b5c; /* text on a solid ink button */
+  --hill-back: #1a2850;
+  --hill-front: #0d1633;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  color: var(--ink);
+  font: 500 1rem/1.5 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
+  transition: color 1.5s;
+}
+
+.app[data-sky='day'] {
+  --ink: #12304a;
+  --on-ink: #fff;
+  --hill-back: #5d9c80;
+  --hill-front: #2c6655;
+}
+
+.app[data-sky='sunset'] {
+  --on-ink: #5a2f52;
+  --hill-back: #5a2f52;
+  --hill-front: #371d40;
+}
+
+/* ---------- Sky ---------- */
+
+.sky,
+.sky-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.sky-layer {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 2s, visibility 0s 2s;
+}
+
+.sky-layer[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 2s;
+}
+
+.sky-day {
+  background: linear-gradient(#74b8ea, #a8d6f2 55%, #e9f4ee 88%);
+}
+
+.sky-sunset {
+  background: linear-gradient(#3b2a5c, #7d3f69 45%, #a94f61 66%, #ee9c62 88%);
+}
+
+.sky-night {
+  background: linear-gradient(#0b1533, #1d2b5c 60%, #3d4d86 90%);
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.5;
+}
+
+.star-twinkle {
+  opacity: 0.95;
+  animation: twinkle ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.cloud {
+  position: absolute;
+  left: 0;
+  fill: #fff;
+  animation: drift linear infinite;
+}
+
+.sky-sunset .cloud {
+  fill: #5f3564;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+.light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(56px, 11vh, 104px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: transform 1.2s ease-out, background-color 2s, box-shadow 2s;
+}
+
+.light-day {
+  background-color: #ffe08a;
+  box-shadow: 0 0 60px 18px #fff3c8;
+}
+
+.light-sunset {
+  background-color: #ffc27a;
+  box-shadow: 0 0 90px 24px #f0806680;
+}
+
+.light-night {
+  background-color: #f4ecd2;
+  box-shadow: 0 0 60px 6px #c8d4ff59;
+}
+
+.hills {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: max(22vh, 170px);
+}
+
+.hill-back {
+  fill: var(--hill-back);
+  transition: fill 2s;
+}
+
+.hill-front {
+  fill: var(--hill-front);
+  transition: fill 2s;
+}
+
+/* ---------- Layout ---------- */
+
+header,
+main,
+footer {
+  position: relative;
+}
+
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2.25rem);
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10vh 1rem 1vh;
+  text-align: center;
+}
+
+.phase {
+  font-size: 1.25rem;
+}
+
+.clock {
+  /* Sized by character count so 180:00 fits as well as 25:00. */
+  font-size: min(calc(150vw / var(--chars)), calc(75rem / var(--chars)), 26vh);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fixed heights keep the timer still as text and controls come and go. */
+.message {
+  min-height: 2.25rem;
+  max-width: 28rem;
+}
+
+.lengths {
+  min-height: 5.75rem;
+  margin-top: 0.75rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* ---------- Controls ---------- */
+
+button {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.primary,
+.primary:hover {
+  min-width: 9.5rem;
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 0 8px 28px rgb(13 22 51 / 0.28);
+}
+
+.primary:active {
+  transform: scale(0.98);
+}
+
+.choice {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.choice label {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice span {
+  display: block;
+  padding: 0.5rem 0.8rem;
+  border-radius: 1.25rem;
+  white-space: nowrap;
+}
+
+.choice label:hover span {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.choice input:checked + span {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.custom {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.minutes input {
+  width: 3.75rem;
+  margin: 0 0.4rem;
+  padding: 0.3rem;
+  border: 0;
+  border-bottom: 2px solid currentColor;
+  border-radius: 0;
+  background: none;
+  text-align: center;
+  appearance: textfield;
+}
+
+.minutes input::-webkit-inner-spin-button {
+  display: none;
+}
+
+/* The footer sits on the front hill, which is dark under every sky. */
+footer {
+  min-height: 5.5rem;
+  color: #fff;
+}
+
+.sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+input[type='range'] {
+  width: 8rem;
+  height: 1.5rem;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+@media (max-width: 40rem) {
+  .message {
+    min-height: 3rem;
+  }
+
+  footer {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 7.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .sound {
+    justify-content: center;
+  }
+
+  .choice span {
+    padding-inline: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .star-twinkle {
+    animation-play-state: paused;
+  }
+
+  *,
+  .sky-layer[data-on='true'] {
+    transition: none;
+  }
+}
