@@ -1,0 +1,107 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function me() {
+      return request.auth.uid;
+    }
+    function path(collection, id) {
+      return /databases/$(database)/documents/$(collection)/$(id);
+    }
+    // A friendship's id is both user ids in alphabetical order.
+    function pair(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+    function isFriend(uid) {
+      return signedIn() && exists(path('friendships', pair(me(), uid)));
+    }
+    function text(value, max) {
+      return value is string && value.size() <= max;
+    }
+    function count(value, max) {
+      return value is int && value >= 0 && value <= max;
+    }
+
+    // Private: settings, statistics and friend code.
+    match /users/{uid} {
+      allow read, delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['settings', 'stats', 'hidden', 'code'])
+        && request.resource.data.hidden is bool;
+    }
+
+    // What friends see.
+    match /profiles/{uid} {
+      allow get: if signedIn() && (me() == uid || isFriend(uid));
+      allow delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid && validProfile(request.resource.data);
+    }
+    function validProfile(p) {
+      return p.keys().hasOnly(['name', 'avatar', 'studying', 'vibe', 'state', 'since', 'seenAt', 'song'])
+        && text(p.name, 30) && p.name.size() > 0
+        && text(p.avatar, 16) && text(p.studying, 80) && text(p.vibe, 80)
+        && p.state in ['focus', 'break', 'off']
+        && p.since is number && p.seenAt is timestamp
+        && (p.song == null || (
+          p.song.keys().hasOnly(['title', 'artist', 'url'])
+          && text(p.song.title, 200) && text(p.song.artist, 200)
+          && text(p.song.url, 200) && p.song.url.matches('https://open[.]spotify[.]com/.*')
+        ));
+    }
+
+    // Weekly minutes and streak. Hidden people simply have no ranking.
+    match /rankings/{uid} {
+      allow get: if signedIn() && (me() == uid || isFriend(uid));
+      allow delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['week', 'weekMinutes', 'day', 'streak'])
+        && text(request.resource.data.week, 10) && text(request.resource.data.day, 10)
+        && count(request.resource.data.weekMinutes, 10080)
+        && count(request.resource.data.streak, 100000);
+    }
+
+    // Friend codes can be looked up one at a time, never listed.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.matches('[A-Z0-9]{8}')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == me();
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // A friend request needs the other person's code, so knowing someone's
+    // user id is not enough to contact them.
+    match /requests/{id} {
+      // Spelled out, because Firestore can't match "me in [from, to]" to a query.
+      allow get: if signedIn() && (resource == null
+        || resource.data.from == me() || resource.data.to == me());
+      allow list: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'code', 'name', 'avatar'])
+        && request.resource.data.from == me()
+        && request.resource.data.to != me()
+        && id == me() + '_' + request.resource.data.to
+        && get(path('codes', request.resource.data.code)).data.uid == request.resource.data.to
+        && !isFriend(request.resource.data.to)
+        && text(request.resource.data.name, 30) && text(request.resource.data.avatar, 16);
+      allow delete: if signedIn() && me() in [resource.data.from, resource.data.to];
+    }
+
+    // Only the person who was asked can create a friendship. Either can end it.
+    match /friendships/{id} {
+      allow read, delete: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['members'])
+        && request.resource.data.members.size() == 2
+        && me() in request.resource.data.members
+        && id == pair(request.resource.data.members[0], request.resource.data.members[1])
+        && exists(path('requests',
+          (request.resource.data.members[0] == me()
+            ? request.resource.data.members[1]
+            : request.resource.data.members[0]) + '_' + me()));
+    }
+  }
+}
